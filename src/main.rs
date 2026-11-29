@@ -159,28 +159,32 @@ fn try_main() -> Result<()> {
             template.set_variables(vals)?;
 
             // 2. run pre-gen hooks
-            let pre_gen_hooks = template.get_pre_gen_hooks()?;
-            if !cli.no_hooks && !pre_gen_hooks.is_empty() {
-                terminal::bold("Running pre-gen hooks...\n");
-                for hook in &pre_gen_hooks {
-                    execute_hook(hook, &cli.output_dir)?;
+            if !cli.no_hooks {
+                let pre_gen_hooks = template.get_pre_gen_hooks()?;
+                if !pre_gen_hooks.is_empty() {
+                    terminal::bold("Running pre-gen hooks...\n");
+                    for hook in &pre_gen_hooks {
+                        execute_hook(hook, &cli.output_dir)?;
+                    }
+                    // For spacing
+                    println!();
                 }
-                // For spacing
-                println!();
             }
 
             // 3. generate
             template.generate(&cli.output_dir)?;
 
             // 4. run post-gen hooks
-            let post_gen_hooks = template.get_post_gen_hooks()?;
-            if !cli.no_hooks && !post_gen_hooks.is_empty() {
-                terminal::bold("Running post-gen hooks...\n");
-                for hook in &post_gen_hooks {
-                    execute_hook(hook, &cli.output_dir)?;
+            if !cli.no_hooks {
+                let post_gen_hooks = template.get_post_gen_hooks()?;
+                if !post_gen_hooks.is_empty() {
+                    terminal::bold("Running post-gen hooks...\n");
+                    for hook in &post_gen_hooks {
+                        execute_hook(hook, &cli.output_dir)?;
+                    }
+                    // For spacing
+                    println!();
                 }
-                // For spacing
-                println!();
             }
 
             terminal::success("\nEverything done, ready to go!\n");
