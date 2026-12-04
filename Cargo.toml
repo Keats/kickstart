@@ -19,20 +19,17 @@ regex = "1"
 serde = { version = "1", features = ["derive"] }
 tempfile = "3"
 tera = "2"
-tera-contrib = {
-  version = "0.3",
-  features = [
-    "base64",
-    "date",
-    "filesize_format",
-    "format",
-    "json",
-    "rand",
-    "regex",
-    "slug",
-    "urlencode",
-  ]
-}
+tera-contrib = { version = "0.3", features = [
+  "base64",
+  "date",
+  "filesize_format",
+  "format",
+  "json",
+  "rand",
+  "regex",
+  "slug",
+  "urlencode",
+] }
 toml = "1.1"
 walkdir = "2"
 
