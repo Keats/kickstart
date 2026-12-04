@@ -301,7 +301,9 @@ impl Template {
                 continue;
             }
 
-            let path = entry.path().strip_prefix(&self.path).unwrap();
+            // Paths are relative to the template content root (`directory` when set),
+            // so that option becomes the scaffold root instead of nesting under its name.
+            let path = entry.path().strip_prefix(&start_path).unwrap();
             if path.starts_with(&output_dir) {
                 continue;
             }
@@ -398,7 +400,9 @@ mod tests {
         let mut tpl = Template::from_input("examples/with-directory", None).unwrap();
         tpl.set_variables(tpl.definition.default_values().unwrap()).unwrap();
         tpl.generate(dir.path()).unwrap();
-        assert!(dir.path().join("template_root").join("Howdy.py").exists());
+        // `directory = "template_root"` is the content root, not an output prefix.
+        assert!(dir.path().join("Howdy.py").exists());
+        assert!(!dir.path().join("template_root").join("Howdy.py").exists());
     }
 
     #[test]
