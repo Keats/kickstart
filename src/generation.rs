@@ -411,6 +411,7 @@ mod tests {
         assert!(dir.path().join("some-project").join("logo.png").exists());
     }
 
+    #[cfg_attr(feature = "internal-nix", ignore = "checkPhase restricts network access")]
     #[test]
     fn can_generate_from_remote_repo() {
         let dir = tempdir().unwrap();
@@ -422,6 +423,7 @@ mod tests {
         assert!(dir.path().join("My-CLI").join(".travis.yml").exists());
     }
 
+    #[cfg_attr(feature = "internal-nix", ignore = "checkPhase restricts network access")]
     #[test]
     fn can_generate_from_remote_repo_with_directory() {
         let dir = tempdir().unwrap();
