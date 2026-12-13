@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::process::Command as StdCommand;
 
 use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
@@ -119,7 +118,7 @@ fn ask_questions(
 
 fn execute_hook(hook: &HookFile, output_dir: &PathBuf) -> Result<()> {
     terminal::bold(&format!("  - {}\n", hook.name()));
-    let mut command = StdCommand::new(hook.path());
+    let mut command = hook.command();
     if output_dir.exists() {
         command.current_dir(output_dir);
     }
