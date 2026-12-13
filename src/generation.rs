@@ -41,6 +41,30 @@ impl HookFile {
     pub fn path(&self) -> &Path {
         &self.path
     }
+
+    /// The command that runs the hook.
+    #[cfg(not(windows))]
+    pub fn command(&self) -> Command {
+        Command::new(&self.path)
+    }
+
+    /// The command that runs the hook. Windows ignores shebangs, so the interpreter
+    /// named in the shebang line is looked up on the PATH and given the hook file.
+    #[cfg(windows)]
+    pub fn command(&self) -> Command {
+        let content = fs::read_to_string(&self.path).unwrap_or_default();
+        let shebang = content.lines().next().and_then(|line| line.strip_prefix("#!"));
+        let mut words: Vec<&str> = shebang.unwrap_or_default().split_whitespace().collect();
+        if words.first().and_then(|w| w.rsplit('/').next()) == Some("env") {
+            words.remove(0);
+        }
+        let Some((interpreter, args)) = words.split_first() else {
+            return Command::new(&self.path);
+        };
+        let mut command = Command::new(interpreter.rsplit('/').next().unwrap());
+        command.args(args).arg(&self.path);
+        command
+    }
 }
 
 /// The current template being generated.
