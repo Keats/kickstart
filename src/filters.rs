@@ -28,6 +28,11 @@ pub fn register_all(tera: &mut Tera) {
     tera.register_filter("slug", slug::slug);
     tera.register_filter("urlencode", urlencode::urlencode);
     tera.register_filter("urlencode_strict", urlencode::urlencode_strict);
+    tera.register_function("os", os);
+}
+
+pub fn os(_: Kwargs, _: &State) -> &'static str {
+    std::env::consts::OS
 }
 
 pub fn upper_camel_case(value: &str, _: Kwargs, _: &State) -> String {
@@ -95,6 +100,7 @@ mod tests {
         // functions
         tera.render_str("{{ now() }}", &ctx, false).unwrap();
         tera.render_str("{{ get_random(start=1, end=100) }}", &ctx, false).unwrap();
+        assert_eq!(tera.render_str("{{ os() }}", &ctx, false).unwrap(), std::env::consts::OS);
 
         // tests
         for (tpl, expected) in [
